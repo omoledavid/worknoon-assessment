@@ -1,0 +1,45 @@
+services:
+  backend:
+    build: ./backend
+    container_name: worknoon-refunds-backend
+    restart: unless-stopped
+    environment:
+      # No LLM key by default: the app runs in rule-only mode and still
+      # demos end to end. To enable LLM reasoning, create backend/.env
+      # (see backend/.env.example) and uncomment the env_file line below,
+      # or set LLM_API_KEY here.
+      - PORT=8000
+      - DATABASE_PATH=/app/data/app.sqlite
+      # - LLM_API_KEY=
+      - LLM_BASE_URL=${LLM_BASE_URL:-https://api.openai.com/v1}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4o-mini}
+    # env_file:
+    #   - ./backend/.env
+    ports:
+      - "8000:8000"
+    volumes:
+      - backend-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # The browser calls this URL directly, so it must be reachable from
+        # the machine running the browser. localhost:8000 is right when you
+        # open the app on the same machine that runs docker compose.
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    container_name: worknoon-refunds-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "4173:80"
+
+volumes:
+  backend-data:
