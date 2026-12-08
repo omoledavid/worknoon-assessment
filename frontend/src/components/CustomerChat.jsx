@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, API_URL_DISPLAY } from '../api.js'
+import { sounds } from '../sound.js'
 import SearchableSelect from './SearchableSelect.jsx'
 
 const MIN_PENDING_MS = 300
@@ -191,15 +192,18 @@ export default function CustomerChat({ resolution }) {
         )
       )
       setMessage('')
+      sounds.decision(result.decision)
     } catch (err) {
       setMessages((prev) => prev.filter((m) => m.id !== pendingId))
       setError(err.message)
+      sounds.error()
       throw err
     }
   }
 
   async function submit() {
     if (!customerId || !orderId) return
+    sounds.check()
     setSubmitting(true)
     try {
       await submitWith({
@@ -218,6 +222,7 @@ export default function CustomerChat({ resolution }) {
   }
 
   async function runDemo(demo) {
+    sounds.check()
     setSubmitting(true)
     try {
       const [ords] = await Promise.all([api.getOrders(demo.customerId)])

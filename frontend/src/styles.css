@@ -133,6 +133,17 @@ button { color: inherit; }
   text-transform: uppercase; color: var(--muted);
   border-left: 1px solid var(--rule); padding-left: 16px;
 }
+.sound-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid transparent; border-radius: 2px;
+  background: transparent; padding: 5px 6px;
+  color: var(--muted); cursor: pointer;
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  transition: color 130ms ease, border-color 130ms ease, background 130ms ease;
+}
+.sound-toggle:hover { color: var(--ink); border-color: var(--rule); background: var(--surface); }
+.sound-toggle[aria-pressed="false"] { color: var(--faint); }
 
 /* ---------- Fixed tab rail ---------- */
 .tabs-wrap {
@@ -689,6 +700,18 @@ td .sub { color: var(--muted); font-size: 11px; }
 .review-actions .btn-primary { margin-top: 0; }
 .confirm-box { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--warn-line); }
 .confirm-box p { font-weight: 600; color: var(--ink); }
+.resolve-status {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-top: 10px; font-family: var(--mono); font-size: 9px;
+  letter-spacing: 0.04em; color: var(--warn);
+}
+.resolve-bar {
+  height: 2px; background: var(--warn-line); overflow: hidden;
+}
+.resolve-bar span {
+  display: block; width: 38%; height: 100%; background: var(--warn);
+  animation: sweep 1.05s ease-in-out infinite;
+}
 .resolution-box {
   margin-top: 16px; padding: 14px 15px;
   background: var(--ok-soft); border: 1px solid var(--ok-line);
@@ -778,6 +801,8 @@ td .sub { color: var(--muted); font-size: 11px; }
   .brand-sub { display: none; }
   .policy-tag { display: none; }
   .top-meta { gap: 10px; }
+  .sound-label { display: none; }
+  .sound-toggle { padding: 5px; }
   .tabs-wrap {
     padding-inline: 20px;
   }

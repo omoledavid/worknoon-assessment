@@ -2,12 +2,40 @@ import { useEffect, useState } from 'react'
 import CustomerChat from './components/CustomerChat.jsx'
 import AdminDashboard from './components/AdminDashboard.jsx'
 import { api } from './api.js'
+import { isSoundEnabled, setSoundEnabled, sounds } from './sound.js'
 import './styles.css'
+
+function SpeakerIcon({ muted }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 9v6h4l5 4V5L8 9H4z" />
+      {muted ? (
+        <path d="M17 9l5 6M22 9l-5 6" />
+      ) : (
+        <>
+          <path d="M16.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M19 6a8.5 8.5 0 0 1 0 12" />
+        </>
+      )}
+    </svg>
+  )
+}
 
 export default function App() {
   const [tab, setTab] = useState('customer')
   const [aiMode, setAiMode] = useState(null)
   const [resolution, setResolution] = useState(null)
+  const [soundOn, setSoundOn] = useState(() => isSoundEnabled())
 
   useEffect(() => {
     api
@@ -40,6 +68,13 @@ export default function App() {
         ? 'Rule-only mode'
         : 'Checking mode'
 
+  function toggleSound() {
+    const next = !soundOn
+    setSoundOn(next)
+    setSoundEnabled(next)
+    if (next) sounds.toggleOn()
+  }
+
   return (
     <div className={`app-shell view-${tab}`}>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -64,6 +99,17 @@ export default function App() {
               <span className="mode-short">{aiMode === 'llm' ? 'AI on' : 'Rule'}</span>
             </span>
             <span className="policy-tag">Policy v1.0</span>
+            <button
+              type="button"
+              className="sound-toggle"
+              aria-pressed={soundOn}
+              aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}
+              title={soundOn ? 'Turn sound off' : 'Turn sound on'}
+              onClick={toggleSound}
+            >
+              <SpeakerIcon muted={!soundOn} />
+              <span className="sound-label">{soundOn ? 'Sound on' : 'Sound off'}</span>
+            </button>
           </div>
         </div>
       </header>

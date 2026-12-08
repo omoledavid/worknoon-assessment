@@ -64,6 +64,10 @@ when it exists.
 - **Human review:** escalated requests can be approved or denied in the
   support dashboard with a reviewer name and note. The system decision is
   preserved, the final decision is recorded, and the audit trail is appended.
+  A progress state runs while the decision is saved.
+- **UI feedback:** subtle Web Audio cues play when a policy check starts, a
+  decision arrives, and a human resolution is saved. The header toggle
+  remembers your preference; the sounds use no external assets.
 - **Support dashboard:** all requests, newest first, filterable by decision,
   searchable, with per-request reasoning, rules, AI output, human resolution,
   and the full audit log.
@@ -257,7 +261,7 @@ resolution flow.
 
 ## Video demo
 
-`video/worknoon-refunds-demo.mp4` — a 58-second screen capture of the app
+`video/worknoon-refunds-demo.mp4` — a 61-second screen capture of the app
 running locally, showing:
 
 1. the application running locally,

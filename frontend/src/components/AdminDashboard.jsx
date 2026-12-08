@@ -1,5 +1,12 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { api } from '../api.js'
+import { sounds } from '../sound.js'
+
+const MIN_RESOLVE_MS = 450
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
 
 function formatDateTime(iso) {
   return new Date(iso).toLocaleString('en-GB', {
@@ -94,20 +101,26 @@ export default function AdminDashboard({ active = true, onResolved }) {
     setResolving(true)
     setResolveError('')
     setSuccess('')
+    sounds.check()
     try {
-      const updated = await api.resolveRefund(row.id, {
-        decision,
-        reviewer: review.reviewer.trim(),
-        note: review.note.trim()
-      })
+      const [updated] = await Promise.all([
+        api.resolveRefund(row.id, {
+          decision,
+          reviewer: review.reviewer.trim(),
+          note: review.note.trim()
+        }),
+        sleep(MIN_RESOLVE_MS)
+      ])
       setRows((prev) => prev.map((r) => (r.id === updated.id ? updated : r)))
       onResolved?.(updated)
       setSuccess(`Resolved as ${updated.decision}. The audit trail was updated.`)
       setConfirming(null)
       setReview((prev) => ({ ...prev, note: '' }))
+      sounds.resolve()
     } catch (err) {
       setResolveError(err.message)
       setConfirming(null)
+      sounds.error()
     } finally {
       setResolving(false)
     }
@@ -361,7 +374,7 @@ export default function AdminDashboard({ active = true, onResolved }) {
                                 <p className="muted small">{formatDateTime(r.resolved_at)}</p>
                               </div>
                             ) : r.decision === 'Escalated' ? (
-                              <div className="review-panel">
+                              <div className="review-panel" aria-busy={resolving}>
                                 <div className="section-kicker">Human review required</div>
                                 <p>
                                   This request was escalated by the policy engine. Review the evidence,
@@ -398,6 +411,12 @@ export default function AdminDashboard({ active = true, onResolved }) {
                                         ? `Approve the ${money(r.amount)} refund and close this review?`
                                         : `Deny this refund and close this review?`}
                                     </p>
+                                    {resolving && (
+                                      <div className="resolve-status" role="status" aria-live="polite">
+                                        <div className="resolve-bar" aria-hidden="true"><span /></div>
+                                        <span>Recording the decision and appending the audit entry…</span>
+                                      </div>
+                                    )}
                                     <div className="review-actions">
                                       <button
                                         type="button"
@@ -405,7 +424,14 @@ export default function AdminDashboard({ active = true, onResolved }) {
                                         onClick={() => resolve(r, confirming)}
                                         disabled={resolving || !reviewReady}
                                       >
-                                        {resolving ? 'Saving…' : `Confirm ${confirming.toLowerCase()}`}
+                                        {resolving ? (
+                                          <>
+                                            <span className="spin" />
+                                            Saving decision…
+                                          </>
+                                        ) : (
+                                          `Confirm ${confirming.toLowerCase()}`
+                                        )}
                                       </button>
                                       <button
                                         type="button"
