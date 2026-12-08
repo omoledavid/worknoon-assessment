@@ -71,6 +71,9 @@ when it exists.
 - **Support dashboard:** all requests, newest first, filterable by decision,
   searchable, with per-request reasoning, rules, AI output, human resolution,
   and the full audit log.
+- **Clear user data:** a dashboard action removes requests submitted through
+  the app while keeping the seeded demo/history rows. It also resets the
+  customer intake and conversation so deleted requests cannot remain on screen.
 - **Refund policy:** written up in [REFUND_POLICY.md](REFUND_POLICY.md) and
   served as JSON at `GET /api/policy`.
 
@@ -212,6 +215,7 @@ Repeating a customer's request can trigger the P7 multiple-requests rule. Use
 | `GET /api/refund-requests[?decision=]` | List requests, newest first |
 | `GET /api/refund-requests/:id` | One request with full audit trail |
 | `PATCH /api/refund-requests/:id/resolution` | Resolve an escalated request — `{decision, reviewer, note}` |
+| `DELETE /api/refund-requests?scope=user` | Delete only requests submitted by the user; seeded demo rows are kept |
 
 Reasons: `damaged`, `incorrect`, `defective`, `changed_mind`, `late`, `other`.
 
@@ -260,12 +264,12 @@ npm test
 ```
 
 Covers the P1–P8 policy rules and boundary conditions, injection positives and
-negatives, API validation, persistence, ISO timestamps, and the human
-resolution flow.
+negatives, API validation, persistence, ISO timestamps, the human resolution
+flow, and clearing user data while keeping seeded rows.
 
 ## Video demo
 
-`video/worknoon-refunds-demo.mp4` — a 61-second screen capture of the app
+`video/worknoon-refunds-demo.mp4` — a short screen capture of the app
 running locally, showing:
 
 1. the application running locally,

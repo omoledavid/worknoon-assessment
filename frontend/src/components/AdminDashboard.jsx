@@ -25,7 +25,7 @@ const FILTERS = [
   { value: 'Escalated', label: 'Escalated' }
 ]
 
-export default function AdminDashboard({ active = true, onResolved }) {
+export default function AdminDashboard({ active = true, onResolved, onUserDataCleared }) {
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('')
@@ -37,11 +37,15 @@ export default function AdminDashboard({ active = true, onResolved }) {
   const [resolving, setResolving] = useState(false)
   const [resolveError, setResolveError] = useState('')
   const [success, setSuccess] = useState('')
+  const [clearing, setClearing] = useState(false)
+  const [confirmClear, setConfirmClear] = useState(false)
+  const [clearNotice, setClearNotice] = useState('')
 
   async function load() {
     setLoading(true)
     setError('')
     setSuccess('')
+    setClearNotice('')
     try {
       setRows(await api.listRefunds(''))
     } catch (err) {
@@ -128,6 +132,30 @@ export default function AdminDashboard({ active = true, onResolved }) {
 
   const reviewReady = review.reviewer.trim().length >= 2 && review.note.trim().length >= 3
 
+  async function clearUserData() {
+    setClearing(true)
+    setError('')
+    setSuccess('')
+    setClearNotice('')
+    try {
+      const result = await api.clearUserRefunds()
+      setRows((prev) => prev.filter((r) => r.seeded))
+      setOpenId(null)
+      setConfirmClear(false)
+      setClearNotice(
+        result.deleted === 0
+          ? `No user-submitted requests to clear. ${result.kept} seeded demo requests were kept.`
+          : `Removed ${result.deleted} user-submitted request${result.deleted === 1 ? '' : 's'}. ${result.kept} seeded demo request${result.kept === 1 ? '' : 's'} kept.`
+      )
+      if (result.deleted > 0) onUserDataCleared?.()
+    } catch (err) {
+      setError(err.message)
+      setConfirmClear(false)
+    } finally {
+      setClearing(false)
+    }
+  }
+
   return (
     <div>
       <div className="section-header">
@@ -139,9 +167,41 @@ export default function AdminDashboard({ active = true, onResolved }) {
             Escalated requests can be resolved by a human.
           </p>
         </div>
-        <button type="button" className="btn-ghost" onClick={load} disabled={loading}>
-          {loading ? 'Loading…' : 'Refresh'}
-        </button>
+        <div className="head-actions">
+          {confirmClear ? (
+            <div className="clear-confirm">
+              <span>Remove submitted requests?</span>
+              <button
+                type="button"
+                className="btn-ghost btn-danger-ghost"
+                onClick={clearUserData}
+                disabled={clearing}
+              >
+                {clearing ? 'Clearing…' : 'Confirm clear'}
+              </button>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => setConfirmClear(false)}
+                disabled={clearing}
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => setConfirmClear(true)}
+              disabled={loading || clearing}
+            >
+              Clear user data
+            </button>
+          )}
+          <button type="button" className="btn-ghost" onClick={load} disabled={loading}>
+            {loading ? 'Loading…' : 'Refresh'}
+          </button>
+        </div>
       </div>
 
       <div className="stats" aria-label="Refund request statistics">
@@ -206,6 +266,10 @@ export default function AdminDashboard({ active = true, onResolved }) {
             />
           </div>
         </div>
+
+        {clearNotice && (
+          <div className="success" role="status" aria-live="polite">{clearNotice}</div>
+        )}
 
         {error && <div className="error" role="alert">{error}</div>}
 

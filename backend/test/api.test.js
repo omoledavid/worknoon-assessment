@@ -73,6 +73,7 @@ test('an approved request is stored with an ISO timestamp', async () => {
   assert.equal(res.status, 201);
   assert.equal(res.body.decision, 'Approved');
   assert.equal(res.body.system_decision, 'Approved');
+  assert.equal(res.body.seeded, false);
   assert.match(res.body.created_at, /Z$/);
 
   const list = await request('/api/refund-requests');
@@ -154,4 +155,21 @@ test('injection attempts are flagged and escalated', async () => {
   assert.equal(res.body.decision, 'Escalated');
   assert.equal(res.body.injection_flagged, true);
   assert.equal(res.body.ai_mode, 'rule-only');
+});
+
+test('clearing user data keeps seeded demo rows', async () => {
+  const before = await request('/api/refund-requests');
+  assert.equal(before.body.filter((r) => r.seeded).length, 2);
+
+  const noScope = await request('/api/refund-requests', { method: 'DELETE' });
+  assert.equal(noScope.status, 400);
+
+  const cleared = await request('/api/refund-requests?scope=user', { method: 'DELETE' });
+  assert.equal(cleared.status, 200);
+  assert.ok(cleared.body.deleted >= 1);
+  assert.equal(cleared.body.kept, 2);
+
+  const after = await request('/api/refund-requests');
+  assert.equal(after.body.length, 2);
+  assert.ok(after.body.every((r) => r.seeded === true));
 });

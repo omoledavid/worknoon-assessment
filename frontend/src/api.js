@@ -28,7 +28,9 @@ export const api = {
     request(`/api/refund-requests/${id}/resolution`, {
       method: 'PATCH',
       body: JSON.stringify(payload)
-    })
+    }),
+  clearUserRefunds: () =>
+    request('/api/refund-requests?scope=user', { method: 'DELETE' })
 }
 
 export const API_URL_DISPLAY = API_URL

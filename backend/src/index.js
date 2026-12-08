@@ -39,7 +39,7 @@ app.use(express.json({ limit: '64kb' }));
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', process.env.CORS_ORIGIN || '*');
   res.header('Access-Control-Allow-Headers', 'Content-Type, Accept');
-  res.header('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
@@ -102,6 +102,7 @@ function rowToRefund(r) {
     resolved_by: r.resolved_by || null,
     resolved_at: normalizeTimestamp(r.resolved_at),
     resolution_note: r.resolution_note || null,
+    seeded: Boolean(r.is_seed),
     created_at: normalizeTimestamp(r.created_at)
   };
 }
@@ -324,6 +325,16 @@ app.get('/api/refund-requests', (req, res) => {
     rows = db.prepare('SELECT * FROM refund_requests ORDER BY created_at DESC, id DESC').all();
   }
   res.json(rows.map(rowToRefund));
+});
+
+// Clear only requests submitted by the user. Seeded demo/history rows are kept.
+app.delete('/api/refund-requests', (req, res) => {
+  if (req.query.scope !== 'user') {
+    return res.status(400).json({ message: 'scope=user is required.' });
+  }
+  const info = db.prepare('DELETE FROM refund_requests WHERE is_seed = 0').run();
+  const kept = db.prepare('SELECT COUNT(*) AS n FROM refund_requests WHERE is_seed = 1').get().n;
+  res.json({ deleted: info.changes, kept });
 });
 
 app.get('/api/refund-requests/:id', (req, res) => {

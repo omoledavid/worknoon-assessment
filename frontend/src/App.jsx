@@ -35,6 +35,7 @@ export default function App() {
   const [tab, setTab] = useState('customer')
   const [aiMode, setAiMode] = useState(null)
   const [resolution, setResolution] = useState(null)
+  const [dataReset, setDataReset] = useState(0)
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled())
 
   useEffect(() => {
@@ -151,7 +152,7 @@ export default function App() {
           aria-labelledby="tab-customer"
           hidden={tab !== 'customer'}
         >
-          <CustomerChat resolution={resolution} />
+          <CustomerChat resolution={resolution} dataReset={dataReset} />
         </div>
 
         <div
@@ -163,6 +164,7 @@ export default function App() {
           <AdminDashboard
             active={tab === 'admin'}
             onResolved={(updated) => setResolution({ ...updated, nonce: Date.now() })}
+            onUserDataCleared={() => setDataReset((n) => n + 1)}
           />
         </div>
 

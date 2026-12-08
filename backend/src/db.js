@@ -64,6 +64,7 @@ db.exec(`
     resolved_by TEXT,
     resolved_at TEXT,
     resolution_note TEXT,
+    is_seed INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
   );
 `);
@@ -82,7 +83,11 @@ addColumn('system_decision', 'TEXT');
 addColumn('resolved_by', 'TEXT');
 addColumn('resolved_at', 'TEXT');
 addColumn('resolution_note', 'TEXT');
+addColumn('is_seed', 'INTEGER NOT NULL DEFAULT 0');
 db.exec('UPDATE refund_requests SET system_decision = decision WHERE system_decision IS NULL');
+// Existing databases created before the seeded flag was added: these are the
+// two rows inserted by seed(), not user submissions.
+db.exec("UPDATE refund_requests SET is_seed = 1 WHERE reference IN ('RF-0900', 'RF-0901')");
 
 const CUSTOMERS = [
   ['Adaeze Okafor', 'adaeze.okafor@example.com', 'Lagos'],
@@ -157,8 +162,8 @@ function seed() {
   const insertRefund = db.prepare(
     `INSERT INTO refund_requests
      (reference, customer_id, order_id, reason, message, decision, system_decision,
-      amount, customer_message, rules_applied, audit_log, injection_flagged, ai_mode, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'rule-only', ?)`
+      amount, customer_message, rules_applied, audit_log, injection_flagged, ai_mode, created_at, is_seed)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'rule-only', ?, 1)`
   );
   const prior = [
     ['WN-1020', 'damaged', 'The tracker arrived with a scratched screen.', 'Approved',

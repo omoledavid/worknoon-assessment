@@ -603,6 +603,17 @@ textarea.input::placeholder { color: var(--faint); }
 }
 .section-header h1 { font-size: 34px; letter-spacing: -0.025em; margin-bottom: 4px; }
 .section-header .muted { max-width: 620px; margin: 0; }
+.head-actions {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 8px; flex-wrap: wrap;
+}
+.clear-confirm {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.clear-confirm span {
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--bad);
+}
 
 .stats {
   display: grid; grid-template-columns: repeat(4, 1fr);
@@ -836,6 +847,8 @@ td .sub { color: var(--muted); font-size: 11px; }
   .stat:nth-child(n + 3) { border-top: 1px solid var(--rule); }
   .section-header { flex-direction: column; align-items: flex-start; }
   .section-header h1 { font-size: 29px; }
+  .head-actions { width: 100%; justify-content: flex-start; }
+  .clear-confirm { width: 100%; }
   .search { width: 100%; margin-left: 0; }
   .search input { width: 100%; }
   .review-fields { grid-template-columns: 1fr; }

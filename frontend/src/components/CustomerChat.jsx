@@ -53,7 +53,7 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-export default function CustomerChat({ resolution }) {
+export default function CustomerChat({ resolution, dataReset }) {
   const [customers, setCustomers] = useState([])
   const [customersLoading, setCustomersLoading] = useState(true)
   const [orders, setOrders] = useState([])
@@ -128,6 +128,19 @@ export default function CustomerChat({ resolution }) {
       )
     )
   }, [resolution])
+
+  // Clearing user-submitted data from the dashboard also resets the intake
+  // and conversation so the customer view cannot show deleted requests.
+  useEffect(() => {
+    if (!dataReset) return
+    setMessages([])
+    setError('')
+    setCustomerId('')
+    setOrderId('')
+    setOrders([])
+    setReason('damaged')
+    setMessage('')
+  }, [dataReset])
 
   async function onCustomerChange(id) {
     setError('')
