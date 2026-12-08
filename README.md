@@ -269,7 +269,7 @@ flow, and clearing user data while keeping seeded rows.
 
 ## Video demo
 
-`video/worknoon-refunds-demo.mp4` — a short screen capture of the app
+`video/worknoon-refunds-demo.mp4` — a narrated screen capture of the app
 running locally, showing:
 
 1. the application running locally,
@@ -278,14 +278,8 @@ running locally, showing:
 4. human review of an escalated request and the case log updating afterward,
 5. a brief architecture / AI-integration explanation.
 
-The recording is a real screen capture of the running app, not rendered
-stills. It has captions but no audio; record a voiceover using
-[`video/voiceover-script.md`](video/voiceover-script.md) and mux it with:
-
-```bash
-ffmpeg -i video/worknoon-refunds-demo.mp4 -i narration.wav \
-  -c:v copy -c:a aac -b:a 160k -shortest video/worknoon-refunds-demo-voiced.mp4
-```
+The recording is a real screen capture of the running app with a voiceover,
+not rendered stills.
 
 ## Project structure
 
