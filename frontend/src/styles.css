@@ -162,7 +162,8 @@ button { color: inherit; }
   border-bottom: 2px solid transparent;
 }
 .tab:hover { color: var(--ink); }
-.tab.active { color: var(--ink); border-bottom-color: var(--brand); }
+.tab.active,
+.tab.active:hover { color: var(--ink); border-bottom-color: var(--brand); }
 .tabs-note {
   font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--faint);
@@ -363,8 +364,11 @@ textarea.input::placeholder { color: var(--faint); }
   font-size: 12px; font-weight: 600; color: var(--ink-2);
   transition: border-color 130ms ease, background 130ms ease, color 130ms ease;
 }
-.btn-ghost:hover:not(:disabled) { border-color: var(--brand); color: var(--brand-dark); }
-.btn-ghost.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn-ghost:hover:not(:disabled):not(.active) { border-color: var(--brand); color: var(--brand-dark); }
+.btn-ghost.active,
+.btn-ghost.active:hover:not(:disabled) {
+  background: var(--ink); color: var(--paper); border-color: var(--ink);
+}
 .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-danger { background: var(--bad); border-color: var(--bad); }
 .btn-danger:hover:not(:disabled) { background: #813024; border-color: #813024; }
