@@ -1,7 +1,6 @@
 services:
   backend:
     build: ./backend
-    container_name: worknoon-refunds-backend
     restart: unless-stopped
     environment:
       - PORT=8000
@@ -29,7 +28,6 @@ services:
         # The browser calls this URL directly, so it must be reachable from
         # the machine running the browser.
         VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
-    container_name: worknoon-refunds-frontend
     restart: unless-stopped
     depends_on:
       backend:
