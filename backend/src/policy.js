@@ -27,6 +27,7 @@ const CHANGED_MIND_DAYS = 14;
 const HUMAN_REVIEW_THRESHOLD = 500;
 const MAX_RECENT_REQUESTS = 2; // 2+ requests in 90 days => escalate
 const RECENT_WINDOW_DAYS = 90;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const REASON_LABELS = {
   damaged: 'Item arrived damaged',
@@ -36,10 +37,6 @@ const REASON_LABELS = {
   late: 'Delivery was very late',
   other: 'Something else'
 };
-
-function ageInDays(orderedAt) {
-  return Math.floor((Date.now() - new Date(orderedAt).getTime()) / (24 * 60 * 60 * 1000));
-}
 
 function money(n) {
   return `$${Number(n).toFixed(2)}`;
@@ -55,10 +52,11 @@ function money(n) {
  * @param {object|null} input.injection   { flagged, matches[] } from the injection guard
  * @returns {{decision, rulesApplied: string[], audit: string[], customerMessage: string}}
  */
-function evaluate({ order, customer, reason, message, priorRequestCount, injection }) {
+function evaluate({ order, customer, reason, message, priorRequestCount, injection, now = Date.now() }) {
   const rulesApplied = [];
   const audit = [];
-  const age = ageInDays(order.ordered_at);
+  const ageMs = Math.max(0, now - new Date(order.ordered_at).getTime());
+  const age = Math.floor(ageMs / DAY_MS);
   const amount = Number(order.total);
 
   audit.push(`Request received for order ${order.order_number} (${order.item_name}, ${money(amount)}, ordered ${age} day(s) ago, ${order.final_sale ? 'FINAL SALE' : 'standard item'}, ${order.item_type}).`);
@@ -94,7 +92,7 @@ function evaluate({ order, customer, reason, message, priorRequestCount, injecti
   }
 
   // P2 — too old.
-  if (age > MAX_REFUND_DAYS) {
+  if (ageMs > MAX_REFUND_DAYS * DAY_MS) {
     rulesApplied.push(`P2 — Orders older than ${MAX_REFUND_DAYS} days cannot be refunded (this order is ${age} days old).`);
     audit.push(`Order age ${age} days exceeds the ${MAX_REFUND_DAYS}-day refund window. Policy P2 denies the refund.`);
     return {
@@ -161,7 +159,7 @@ function evaluate({ order, customer, reason, message, priorRequestCount, injecti
 
   // P5 — changed mind.
   if (reason === 'changed_mind') {
-    if (age <= CHANGED_MIND_DAYS) {
+    if (ageMs <= CHANGED_MIND_DAYS * DAY_MS) {
       rulesApplied.push(`P5 — Changed-mind refund within ${CHANGED_MIND_DAYS} days of ordering.`);
       audit.push(`Changed-mind request at ${age} days (<= ${CHANGED_MIND_DAYS}). Approved under P5.`);
       return {
@@ -231,8 +229,8 @@ module.exports = {
     `P3 — Refunds above $${HUMAN_REVIEW_THRESHOLD} require human review.`,
     `P4 — Damaged, incorrect or defective items within ${MAX_REFUND_DAYS} days may be approved.`,
     `P5 — Changed-mind refunds within ${CHANGED_MIND_DAYS} days may be approved; after that they need human review.`,
-    'P6 — Late-delivery refunds are approved only when the order record shows a late delivery.',
-    'P7 — Suspicious or conflicting requests are escalated for human review.',
+    `P6 — Late-delivery refunds are approved only when the order record shows a late delivery.`,
+    'P7 — Suspicious or conflicting requests are escalated for human review (2+ requests in 90 days, a claim that cannot apply to the item, or a late claim contradicted by the order record).',
     'P8 — Any other reason is escalated for a human to decide.'
   ]
 };

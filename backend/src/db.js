@@ -53,6 +53,7 @@ db.exec(`
     reason TEXT NOT NULL,
     message TEXT NOT NULL,
     decision TEXT NOT NULL,
+    system_decision TEXT,
     amount REAL NOT NULL,
     customer_message TEXT NOT NULL,
     rules_applied TEXT NOT NULL DEFAULT '[]',
@@ -60,9 +61,28 @@ db.exec(`
     injection_flagged INTEGER NOT NULL DEFAULT 0,
     ai_mode TEXT NOT NULL DEFAULT 'rule-only',
     llm_output TEXT,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    resolved_by TEXT,
+    resolved_at TEXT,
+    resolution_note TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
   );
 `);
+
+// Lightweight in-place migration for databases created before human review.
+const refundColumns = db
+  .prepare('PRAGMA table_info(refund_requests)')
+  .all()
+  .map((c) => c.name);
+const addColumn = (name, definition) => {
+  if (!refundColumns.includes(name)) {
+    db.exec(`ALTER TABLE refund_requests ADD COLUMN ${name} ${definition}`);
+  }
+};
+addColumn('system_decision', 'TEXT');
+addColumn('resolved_by', 'TEXT');
+addColumn('resolved_at', 'TEXT');
+addColumn('resolution_note', 'TEXT');
+db.exec('UPDATE refund_requests SET system_decision = decision WHERE system_decision IS NULL');
 
 const CUSTOMERS = [
   ['Adaeze Okafor', 'adaeze.okafor@example.com', 'Lagos'],
@@ -136,9 +156,9 @@ function seed() {
   // request from him demonstrates the multiple-requests escalation rule.
   const insertRefund = db.prepare(
     `INSERT INTO refund_requests
-     (reference, customer_id, order_id, reason, message, decision, amount,
-      customer_message, rules_applied, audit_log, injection_flagged, ai_mode, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'rule-only', ?)`
+     (reference, customer_id, order_id, reason, message, decision, system_decision,
+      amount, customer_message, rules_applied, audit_log, injection_flagged, ai_mode, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'rule-only', ?)`
   );
   const prior = [
     ['WN-1020', 'damaged', 'The tracker arrived with a scratched screen.', 'Approved',
@@ -151,7 +171,7 @@ function seed() {
       `RF-${String(900 + i).padStart(4, '0')}`,
       customerIds[9],
       orderIds[orderNum],
-      reason, message, decision,
+      reason, message, decision, decision,
       orderNum === 'WN-1020' ? 89.99 : 19.99,
       customerMessage,
       JSON.stringify(['Damaged/incorrect item reported within 30 days; amount under $500.']),

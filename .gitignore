@@ -2,5 +2,10 @@ node_modules/
 dist/
 data/
 .env
+.env.*
+!.env.example
 *.log
 .DS_Store
+docker-compose.override.yml
+email.txt
+video/*.webm
