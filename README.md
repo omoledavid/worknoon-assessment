@@ -88,6 +88,10 @@ Human review of an escalated request:
 
 ![Human review](docs/screenshots/human-review.png)
 
+Saving a human decision — progress animation and audit write:
+
+![Admin resolution loading state](docs/screenshots/admin-loading.png)
+
 The customer case log updates after a human decision:
 
 ![Case log updated after human review](docs/screenshots/case-log-updated.png)

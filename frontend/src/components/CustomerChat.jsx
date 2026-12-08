@@ -144,6 +144,10 @@ export default function CustomerChat({ resolution }) {
 
   async function submitWith(values) {
     const userText = values.message.trim()
+    if (userText.length < 3) {
+      setError('Please enter at least 3 characters so we can review your request.')
+      return
+    }
     const userMessageId = ++idRef.current
     const pendingId = ++idRef.current
 
@@ -203,6 +207,10 @@ export default function CustomerChat({ resolution }) {
 
   async function submit() {
     if (!customerId || !orderId) return
+    if (message.trim().length < 3) {
+      setError('Please enter at least 3 characters so we can review your request.')
+      return
+    }
     sounds.check()
     setSubmitting(true)
     try {
@@ -293,10 +301,15 @@ export default function CustomerChat({ resolution }) {
 
           {selectedOrder && (
             <div className="order-card">
-              <div className="item">{selectedOrder.item_name}</div>
+              <div className="order-head">
+                <div className="item">{selectedOrder.item_name}</div>
+                <div className="order-amount">
+                  <span className="order-amount-label">Order total</span>
+                  {money(selectedOrder.total)}
+                </div>
+              </div>
               <div className="meta">
-                #{selectedOrder.order_number} · {money(selectedOrder.total)} · ordered{' '}
-                {formatDate(selectedOrder.ordered_at)} · {selectedOrder.status}
+                #{selectedOrder.order_number} · ordered {formatDate(selectedOrder.ordered_at)} · {selectedOrder.status}
               </div>
               <div className="tags">
                 {selectedOrder.final_sale && <span className="tag tag-sale">Final sale — not refundable</span>}
@@ -344,15 +357,19 @@ export default function CustomerChat({ resolution }) {
                 className="input"
                 value={message}
                 maxLength={500}
+                minLength={3}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="e.g. The headphones arrived with a cracked ear cup and they don't turn on."
                 disabled={submitting}
               />
               <div className="char-count">{message.length} / 500</div>
+              {message.length > 0 && message.trim().length < 3 && (
+                <p className="field-hint" role="status">Add at least 3 characters to submit.</p>
+              )}
 
               <button
                 className="btn-primary"
-                disabled={submitting || !message.trim() || !customerId || !orderId}
+                disabled={submitting || message.trim().length < 3 || !customerId || !orderId}
                 onClick={submit}
               >
                 {submitting && <span className="spin" />}
